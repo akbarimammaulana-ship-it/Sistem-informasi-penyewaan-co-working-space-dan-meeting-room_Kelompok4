@@ -12,14 +12,6 @@
     </x-slot>
 
     <div class="wh-card p-6 sm:p-8 space-y-6">
-        @if ($errors->any())
-            <div class="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl space-y-1">
-                @foreach ($errors->all() as $error)
-                    <p class="text-xs font-semibold">{{ $error }}</p>
-                @endforeach
-            </div>
-        @endif
-
         <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
             <div class="p-4 rounded-2xl bg-[#F4F8F8]">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-[#6C8281]">Kode Pembayaran</p>
@@ -71,26 +63,26 @@
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#3E5857] mb-4">Keputusan Verifikasi</h3>
 
                 <form action="{{ route('petugas.payments.approve', $payment->id) }}"
-                      method="POST" class="mb-6">
+                      method="POST"
+                      onsubmit="event.preventDefault(); window.dispatchEvent(new CustomEvent('wh-confirm', { detail: { title: 'Terima Pembayaran', message: 'Apakah kamu yakin ingin menerima pembayaran ini?', form: this } }))"
+                      class="mb-6">
                     @csrf
                     @method('PATCH')
-                    <button type="submit"
-                            onclick="return confirm('Apakah kamu yakin ingin menerima pembayaran ini?')"
-                            class="wh-btn-gold">
+                    <button type="submit" class="wh-btn-gold">
                         Terima Pembayaran
                     </button>
                 </form>
 
                 <form action="{{ route('petugas.payments.reject', $payment->id) }}"
-                      method="POST" class="p-5 rounded-2xl bg-rose-50/60 border border-rose-200/70 space-y-3">
+                      method="POST"
+                      onsubmit="event.preventDefault(); window.dispatchEvent(new CustomEvent('wh-confirm', { detail: { title: 'Tolak Pembayaran', message: 'Apakah kamu yakin ingin menolak pembayaran ini?', form: this } }))"
+                      class="p-5 rounded-2xl bg-rose-50/60 border border-rose-200/70 space-y-3">
                     @csrf
                     @method('PATCH')
                     <label class="wh-label text-rose-800">Alasan Penolakan</label>
                     <textarea name="catatan" rows="3" required class="wh-input"
                               placeholder="Tuliskan alasan penolakan pembayaran...">{{ old('catatan') }}</textarea>
-                    <button type="submit"
-                            onclick="return confirm('Apakah kamu yakin ingin menolak pembayaran ini?')"
-                            class="wh-btn-danger">
+                    <button type="submit" class="wh-btn-danger">
                         Tolak Pembayaran
                     </button>
                 </form>
