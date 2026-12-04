@@ -75,7 +75,7 @@
                         <div class="wh-ticket-item grid grid-cols-1 sm:grid-cols-12 items-center gap-4">
                             <div class="sm:col-span-5 flex items-center gap-4">
                                 @if ($ruangan->foto)
-                                    <img src="{{ asset('storage/' . $ruangan->foto) }}"
+                                    <img src="{{ str_starts_with($ruangan->foto, 'http') ? $ruangan->foto : asset('storage/' . $ruangan->foto) }}"
                                          class="w-16 h-16 rounded-2xl object-cover shrink-0 border border-[#EAF1F1]"
                                          alt="{{ $ruangan->nama }}">
                                 @else

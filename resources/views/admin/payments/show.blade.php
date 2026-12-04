@@ -50,8 +50,8 @@
 
             @if ($payment->bukti_transfer)
                 @php
-                    $fileUrl = asset('storage/' . $payment->bukti_transfer);
-                    $extension = strtolower(pathinfo($payment->bukti_transfer, PATHINFO_EXTENSION));
+                    $fileUrl = str_starts_with($payment->bukti_transfer, 'http') ? $payment->bukti_transfer : asset('storage/' . $payment->bukti_transfer);
+                    $extension = strtolower(pathinfo(parse_url($payment->bukti_transfer, PHP_URL_PATH) ?: $payment->bukti_transfer, PATHINFO_EXTENSION));
                 @endphp
 
                 @if (in_array($extension, ['jpg', 'jpeg', 'png']))

@@ -24,7 +24,7 @@
                     <div class="flex justify-between items-start gap-3">
                         <div class="flex items-center gap-3.5 min-w-0">
                             @if ($ruangan->foto)
-                                <img src="{{ asset('storage/' . $ruangan->foto) }}" alt="{{ $ruangan->nama }}"
+                                <img src="{{ str_starts_with($ruangan->foto, 'http') ? $ruangan->foto : asset('storage/' . $ruangan->foto) }}" alt="{{ $ruangan->nama }}"
                                      class="w-14 h-14 rounded-2xl object-cover shrink-0 border border-[#EAF1F1]">
                             @else
                                 <div class="w-14 h-14 rounded-2xl bg-[#EAF1F1] text-[#3E5857] flex items-center justify-center shrink-0">
