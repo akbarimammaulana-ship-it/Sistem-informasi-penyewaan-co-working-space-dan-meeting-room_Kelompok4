@@ -196,8 +196,18 @@ class RuanganController extends Controller
             return "{$supabaseUrl}/storage/v1/object/public/{$bucket}/{$path}";
         }
 
-        if (isset($_SERVER['VERCEL'])) {
-            throw new RuntimeException('SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum terbaca di Vercel. Pastikan sudah diisi di Environment Variables lalu Redeploy.');
+        if (! app()->isLocal()) {
+            $missing = [];
+            if ($supabaseUrl === '') {
+                $missing[] = 'SUPABASE_URL';
+            }
+            if ($supabaseKey === '') {
+                $missing[] = 'SUPABASE_SERVICE_ROLE_KEY';
+            }
+
+            throw new RuntimeException(
+                'Variabel belum terbaca di Vercel: ' . implode(', ', $missing) . '. Pastikan sudah diisi di Vercel Environment Variables lalu Redeploy.'
+            );
         }
 
         return $file->store('ruangans', 'public');
