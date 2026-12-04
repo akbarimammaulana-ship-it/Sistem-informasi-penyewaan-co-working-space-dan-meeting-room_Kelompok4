@@ -15,7 +15,7 @@
     <div class="max-w-4xl wh-card overflow-hidden">
         @if ($ruangan->foto)
             <div class="h-64 bg-[#EAF1F1]">
-                <img src="{{ asset('storage/' . $ruangan->foto) }}" alt="{{ $ruangan->nama }}" class="w-full h-full object-cover">
+                <img src="{{ str_starts_with($ruangan->foto, 'http') ? $ruangan->foto : asset('storage/' . $ruangan->foto) }}" alt="{{ $ruangan->nama }}" class="w-full h-full object-cover">
             </div>
         @endif
 

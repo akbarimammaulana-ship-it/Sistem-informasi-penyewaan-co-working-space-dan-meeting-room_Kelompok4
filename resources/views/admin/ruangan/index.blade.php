@@ -41,7 +41,7 @@
                                 <td class="wh-td text-center font-bold text-[#6C8281]">{{ $loop->iteration + ($ruangans->currentPage() - 1) * $ruangans->perPage() }}</td>
                                 <td class="wh-td">
                                     @if ($item->foto)
-                                        <img src="{{ asset('storage/' . $item->foto) }}" class="w-16 h-12 object-cover rounded-xl" alt="Foto {{ $item->nama }}">
+                                        <img src="{{ str_starts_with($item->foto, 'http') ? $item->foto : asset('storage/' . $item->foto) }}" class="w-16 h-12 object-cover rounded-xl" alt="Foto {{ $item->nama }}">
                                     @else
                                         <div class="w-16 h-12 rounded-xl bg-[#EAF1F1] flex items-center justify-center text-xs font-bold text-[#6C8281]">-</div>
                                     @endif

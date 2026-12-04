@@ -7,8 +7,11 @@ use App\Models\Fasilitas;
 use App\Models\Kategori;
 use App\Models\Ruangan;
 use Illuminate\Http\Request;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use RuntimeException;
 
 class RuanganController extends Controller
 {
@@ -71,7 +74,7 @@ class RuanganController extends Controller
         $validated['slug'] = $slug;
 
         if ($request->hasFile('foto')) {
-            $validated['foto'] = $request->file('foto')->store('ruangans', 'public');
+            $validated['foto'] = $this->uploadFoto($request->file('foto'));
         }
 
         $ruangan = Ruangan::create($validated);
@@ -128,10 +131,8 @@ class RuanganController extends Controller
         }
 
         if ($request->hasFile('foto')) {
-            if ($ruangan->foto && Storage::disk('public')->exists($ruangan->foto)) {
-                Storage::disk('public')->delete($ruangan->foto);
-            }
-            $validated['foto'] = $request->file('foto')->store('ruangans', 'public');
+            $this->deleteFoto($ruangan->foto);
+            $validated['foto'] = $this->uploadFoto($request->file('foto'));
         }
 
         $ruangan->update($validated);
@@ -148,9 +149,7 @@ class RuanganController extends Controller
             return back()->with('error', 'Ruangan tidak dapat dihapus karena sudah memiliki riwayat pemesanan. Ubah status menjadi Tidak Tersedia jika ingin menonaktifkan.');
         }
 
-        if ($ruangan->foto && Storage::disk('public')->exists($ruangan->foto)) {
-            Storage::disk('public')->delete($ruangan->foto);
-        }
+        $this->deleteFoto($ruangan->foto);
 
         $ruangan->fasilitas()->detach();
         $ruangan->delete();
@@ -158,5 +157,62 @@ class RuanganController extends Controller
         return redirect()
             ->route('admin.ruangan.index')
             ->with('success', 'Ruangan berhasil dihapus.');
+    }
+
+    private function uploadFoto(UploadedFile $file): string
+    {
+        $supabaseUrl = rtrim((string) env('SUPABASE_URL', ''), '/');
+        $supabaseKey = (string) env('SUPABASE_SERVICE_ROLE_KEY', '');
+        $bucket = (string) env('SUPABASE_STORAGE_BUCKET', 'uploads');
+
+        if ($supabaseUrl !== '' && $supabaseKey !== '') {
+            $extension = $file->getClientOriginalExtension() ?: 'jpg';
+            $path = 'ruangans/' . Str::uuid() . '.' . $extension;
+
+            $response = Http::withHeaders([
+                'apikey' => $supabaseKey,
+                'Authorization' => 'Bearer ' . $supabaseKey,
+                'x-upsert' => 'true',
+            ])->withBody(
+                file_get_contents($file->getRealPath()),
+                $file->getMimeType() ?: 'application/octet-stream'
+            )->post("{$supabaseUrl}/storage/v1/object/{$bucket}/{$path}");
+
+            if (! $response->successful()) {
+                throw new RuntimeException('Gagal upload foto ke Supabase Storage: ' . $response->body());
+            }
+
+            return "{$supabaseUrl}/storage/v1/object/public/{$bucket}/{$path}";
+        }
+
+        return $file->store('ruangans', 'public');
+    }
+
+    private function deleteFoto(?string $foto): void
+    {
+        if (! $foto) {
+            return;
+        }
+
+        if (str_starts_with($foto, 'http')) {
+            $supabaseUrl = rtrim((string) env('SUPABASE_URL', ''), '/');
+            $supabaseKey = (string) env('SUPABASE_SERVICE_ROLE_KEY', '');
+            $bucket = (string) env('SUPABASE_STORAGE_BUCKET', 'uploads');
+            $prefix = "{$supabaseUrl}/storage/v1/object/public/{$bucket}/";
+
+            if ($supabaseUrl !== '' && $supabaseKey !== '' && str_starts_with($foto, $prefix)) {
+                $objectPath = substr($foto, strlen($prefix));
+                Http::withHeaders([
+                    'apikey' => $supabaseKey,
+                    'Authorization' => 'Bearer ' . $supabaseKey,
+                ])->delete("{$supabaseUrl}/storage/v1/object/{$bucket}/{$objectPath}");
+            }
+
+            return;
+        }
+
+        if (Storage::disk('public')->exists($foto)) {
+            Storage::disk('public')->delete($foto);
+        }
     }
 }
