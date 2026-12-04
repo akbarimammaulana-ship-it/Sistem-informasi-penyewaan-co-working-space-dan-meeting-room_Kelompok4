@@ -159,11 +159,22 @@ class RuanganController extends Controller
             ->with('success', 'Ruangan berhasil dihapus.');
     }
 
+    private function getSupabaseConfig(): array
+    {
+        $url = env('SUPABASE_URL') ?: ($_SERVER['SUPABASE_URL'] ?? $_ENV['SUPABASE_URL'] ?? getenv('SUPABASE_URL') ?: '');
+        $key = env('SUPABASE_SERVICE_ROLE_KEY') ?: ($_SERVER['SUPABASE_SERVICE_ROLE_KEY'] ?? $_ENV['SUPABASE_SERVICE_ROLE_KEY'] ?? getenv('SUPABASE_SERVICE_ROLE_KEY') ?: '');
+        $bucket = env('SUPABASE_STORAGE_BUCKET') ?: ($_SERVER['SUPABASE_STORAGE_BUCKET'] ?? $_ENV['SUPABASE_STORAGE_BUCKET'] ?? getenv('SUPABASE_STORAGE_BUCKET') ?: 'uploads');
+
+        return [
+            rtrim((string) $url, '/'),
+            (string) $key,
+            (string) $bucket,
+        ];
+    }
+
     private function uploadFoto(UploadedFile $file): string
     {
-        $supabaseUrl = rtrim((string) env('SUPABASE_URL', ''), '/');
-        $supabaseKey = (string) env('SUPABASE_SERVICE_ROLE_KEY', '');
-        $bucket = (string) env('SUPABASE_STORAGE_BUCKET', 'uploads');
+        [$supabaseUrl, $supabaseKey, $bucket] = $this->getSupabaseConfig();
 
         if ($supabaseUrl !== '' && $supabaseKey !== '') {
             $extension = $file->getClientOriginalExtension() ?: 'jpg';
@@ -185,6 +196,10 @@ class RuanganController extends Controller
             return "{$supabaseUrl}/storage/v1/object/public/{$bucket}/{$path}";
         }
 
+        if (isset($_SERVER['VERCEL'])) {
+            throw new RuntimeException('SUPABASE_URL atau SUPABASE_SERVICE_ROLE_KEY belum terbaca di Vercel. Pastikan sudah diisi di Environment Variables lalu Redeploy.');
+        }
+
         return $file->store('ruangans', 'public');
     }
 
@@ -195,9 +210,7 @@ class RuanganController extends Controller
         }
 
         if (str_starts_with($foto, 'http')) {
-            $supabaseUrl = rtrim((string) env('SUPABASE_URL', ''), '/');
-            $supabaseKey = (string) env('SUPABASE_SERVICE_ROLE_KEY', '');
-            $bucket = (string) env('SUPABASE_STORAGE_BUCKET', 'uploads');
+            [$supabaseUrl, $supabaseKey, $bucket] = $this->getSupabaseConfig();
             $prefix = "{$supabaseUrl}/storage/v1/object/public/{$bucket}/";
 
             if ($supabaseUrl !== '' && $supabaseKey !== '' && str_starts_with($foto, $prefix)) {
