@@ -62,6 +62,23 @@
             get subtotalRuangan() {
                 return Math.round((this.hargaPerJam * this.durasiMenit) / 60);
             },
+            get selectedBarangs() {
+                const items = [];
+                for (const [id, qty] of Object.entries(this.barangQty)) {
+                    const q = parseInt(qty) || 0;
+                    if (q > 0 && this.barangPrices[id]) {
+                        const harga = this.barangPrices[id].harga;
+                        items.push({
+                            id,
+                            nama: this.barangPrices[id].nama,
+                            qty: q,
+                            harga,
+                            subtotal: Math.round(harga * q),
+                        });
+                    }
+                }
+                return items;
+            },
             get subtotalBarang() {
                 let total = 0;
                 for (const [id, qty] of Object.entries(this.barangQty)) {
@@ -223,9 +240,21 @@
                     <span class="font-bold text-[#2A3E3D]" x-text="formatRupiah(subtotalRuangan)"></span>
                 </div>
 
-                <div class="flex items-center justify-between">
-                    <span class="text-[#6C8281]">Peralatan Tambahan</span>
-                    <span class="font-bold text-[#2A3E3D]" x-text="formatRupiah(subtotalBarang)"></span>
+                <div class="space-y-1">
+                    <div class="flex items-center justify-between">
+                        <span class="text-[#6C8281]">Peralatan Tambahan</span>
+                        <span class="font-bold text-[#2A3E3D]" x-text="formatRupiah(subtotalBarang)"></span>
+                    </div>
+                    <template x-if="selectedBarangs.length > 0">
+                        <div class="pl-2.5 space-y-1 border-l-2 border-[#DCE7E6]">
+                            <template x-for="item in selectedBarangs" :key="item.id">
+                                <div class="flex items-center justify-between text-[11px] text-[#54706F] gap-2">
+                                    <span class="truncate" x-text="`${item.nama} (${item.qty} × ${formatRupiah(item.harga)})`"></span>
+                                    <span class="font-semibold text-[#2A3E3D] shrink-0" x-text="formatRupiah(item.subtotal)"></span>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
                 </div>
 
                 <div class="flex items-center justify-between pt-1 border-t border-dashed border-[#DCE7E6]">

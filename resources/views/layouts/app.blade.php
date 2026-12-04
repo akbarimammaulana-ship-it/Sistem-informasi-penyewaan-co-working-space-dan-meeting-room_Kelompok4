@@ -15,7 +15,24 @@
         @vite(['resources/css/app.css', 'resources/js/app.js'])
     </head>
     <body class="font-sans antialiased bg-[#E2ECEB] text-[#2A3E3D]">
-        <div x-data="whAppLayout()"
+        <div x-data="{
+                sidebarOpen: false,
+                confirmModal: { open: false, title: 'Konfirmasi Aksi', message: '', targetForm: null },
+                alertModal: {
+                    open: {{ session()->hasAny(['success', 'error', 'warning']) ? 'true' : 'false' }},
+                    type: '{{ session('error') ? 'error' : (session('warning') ? 'warning' : 'success') }}',
+                    title: '{{ session('error') ? 'Gagal Memproses' : (session('warning') ? 'Perhatian' : 'Berhasil') }}',
+                    message: @js(session('error') ?? session('warning') ?? session('success') ?? '')
+                },
+                askConfirm(message, formEl, title = 'Konfirmasi Tindakan') {
+                    this.confirmModal = { open: true, title, message, targetForm: formEl };
+                },
+                proceedConfirm() {
+                    const form = this.confirmModal.targetForm;
+                    this.confirmModal.open = false;
+                    if (form) form.submit();
+                }
+             }"
              @wh-confirm.window="askConfirm($event.detail.message, $event.detail.form, $event.detail.title || 'Konfirmasi Tindakan')"
              class="min-h-screen flex flex-col lg:flex-row">
 
@@ -82,8 +99,8 @@
                  style="display: none;">
                 <div @click.away="confirmModal.open = false"
                      x-transition.scale.95
-                     style="max-width: 420px; width: 100%; border-radius: 24px;"
-                     class="mx-auto bg-white p-6 sm:p-7 shadow-2xl border border-[#EAF1F1] text-center">
+                     style="max-width: 380px;"
+                     class="w-full rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EAF1F1] text-center">
                     <div class="mx-auto w-14 h-14 rounded-2xl bg-[#FDF6E7] text-[#D59E34] flex items-center justify-center mb-4">
                         <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z" />
@@ -112,8 +129,8 @@
                  style="display: none;">
                 <div @click.away="alertModal.open = false"
                      x-transition.scale.95
-                     style="max-width: 420px; width: 100%; border-radius: 24px;"
-                     class="mx-auto bg-white p-6 sm:p-7 shadow-2xl border border-[#EAF1F1] text-center">
+                     style="max-width: 380px;"
+                     class="w-full rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EAF1F1] text-center">
                     <div class="mx-auto w-14 h-14 rounded-2xl flex items-center justify-center mb-4"
                          :class="alertModal.type === 'error'
                             ? 'bg-rose-50 text-rose-600'
@@ -147,45 +164,5 @@
                 </div>
             </div>
         </div>
-
-        @php
-            $whAlertOpen = session()->has('success') || session()->has('error') || session()->has('warning');
-            $whAlertType = session('error') ? 'error' : (session('warning') ? 'warning' : 'success');
-            $whAlertTitle = session('error') ? 'Gagal Memproses' : (session('warning') ? 'Perhatian' : 'Berhasil');
-            $whAlertMessage = session('error') ?? session('warning') ?? session('success') ?? '';
-        @endphp
-
-        <script>
-            function whAppLayout() {
-                return {
-                    sidebarOpen: false,
-                    confirmModal: {
-                        open: false,
-                        title: 'Konfirmasi Aksi',
-                        message: '',
-                        targetForm: null
-                    },
-                    alertModal: {
-                        open: @json($whAlertOpen),
-                        type: @json($whAlertType),
-                        title: @json($whAlertTitle),
-                        message: @json($whAlertMessage)
-                    },
-                    askConfirm(message, formEl, title = 'Konfirmasi Tindakan') {
-                        this.confirmModal = {
-                            open: true,
-                            title: title,
-                            message: message,
-                            targetForm: formEl
-                        };
-                    },
-                    proceedConfirm() {
-                        const form = this.confirmModal.targetForm;
-                        this.confirmModal.open = false;
-                        if (form) form.submit();
-                    }
-                };
-            }
-        </script>
     </body>
 </html>

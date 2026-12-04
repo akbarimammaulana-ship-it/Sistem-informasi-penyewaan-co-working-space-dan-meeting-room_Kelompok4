@@ -145,7 +145,8 @@
                 </div>
 
                 @if ($badgeCount > 0)
-                    <span class="ml-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shadow-sm shrink-0">
+                    <span style="background-color: #ef4444; color: #ffffff;"
+                          class="ml-2 inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full bg-rose-500 text-white text-[10px] font-extrabold leading-none shadow-sm shrink-0">
                         <span class="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
                         <span>{{ $badgeCount > 99 ? '99+' : $badgeCount }}</span>
                     </span>

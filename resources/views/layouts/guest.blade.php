@@ -30,7 +30,8 @@
                             Smart Co-Working &amp; Meeting Space
                         </h1>
                         <p class="mt-3 text-xs text-white/75 leading-relaxed">
-                            Reservasi ruangan, verifikasi pembayaran, check-in QR, dan operasional harian dalam satu tampilan modern terpadu.
+                            <span class="block font-semibold text-white">Siap Kerja? Ruangmu Sudah Menunggu</span>
+                            Pesan sekarang, scan QR saat tiba, dan mulai produktif tanpa antre.
                         </p>
                     </div>
 

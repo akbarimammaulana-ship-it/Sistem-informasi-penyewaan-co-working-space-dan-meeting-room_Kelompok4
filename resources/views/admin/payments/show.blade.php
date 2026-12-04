@@ -12,7 +12,15 @@
     </x-slot>
 
     <div class="wh-card p-6 sm:p-8 space-y-6">
-        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+        @if ($errors->any())
+            <div class="p-4 bg-rose-50 border border-rose-200 text-rose-700 rounded-2xl space-y-1">
+                @foreach ($errors->all() as $error)
+                    <p class="text-xs font-semibold">{{ $error }}</p>
+                @endforeach
+            </div>
+        @endif
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-3">
             <div class="p-4 rounded-2xl bg-[#F4F8F8]">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-[#6C8281]">Kode Pembayaran</p>
                 <p class="mt-1 font-extrabold text-sm text-[#2A3E3D]">{{ $payment->kode_pembayaran }}</p>
@@ -20,6 +28,10 @@
             <div class="p-4 rounded-2xl bg-[#F4F8F8]">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-[#6C8281]">Kode Booking</p>
                 <p class="mt-1 font-extrabold text-sm text-[#2A3E3D]">{{ $payment->booking->kode_booking ?? '-' }}</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-[#F4F8F8]">
+                <p class="text-[10px] font-bold uppercase tracking-wider text-[#6C8281]">Nama Customer</p>
+                <p class="mt-1 font-extrabold text-sm text-[#2A3E3D]">{{ $payment->booking->user->name ?? $payment->booking->nama_tamu_walkin ?? '-' }}</p>
             </div>
             <div class="p-4 rounded-2xl bg-[#FDF6E7]">
                 <p class="text-[10px] font-bold uppercase tracking-wider text-[#B47D18]">Jumlah Pembayaran</p>
@@ -63,9 +75,9 @@
                 <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#3E5857] mb-4">Keputusan Verifikasi</h3>
 
                 <form action="{{ route('petugas.payments.approve', $payment->id) }}"
-                      method="POST"
-                      onsubmit="event.preventDefault(); window.dispatchEvent(new CustomEvent('wh-confirm', { detail: { title: 'Terima Pembayaran', message: 'Apakah kamu yakin ingin menerima pembayaran ini?', form: this } }))"
-                      class="mb-6">
+                      method="POST" class="mb-6"
+                      x-data
+                      @submit.prevent="$dispatch('wh-confirm', { message: 'Apakah kamu yakin ingin menerima pembayaran ini?', form: $el })">
                     @csrf
                     @method('PATCH')
                     <button type="submit" class="wh-btn-gold">
@@ -74,9 +86,9 @@
                 </form>
 
                 <form action="{{ route('petugas.payments.reject', $payment->id) }}"
-                      method="POST"
-                      onsubmit="event.preventDefault(); window.dispatchEvent(new CustomEvent('wh-confirm', { detail: { title: 'Tolak Pembayaran', message: 'Apakah kamu yakin ingin menolak pembayaran ini?', form: this } }))"
-                      class="p-5 rounded-2xl bg-rose-50/60 border border-rose-200/70 space-y-3">
+                      method="POST" class="p-5 rounded-2xl bg-rose-50/60 border border-rose-200/70 space-y-3"
+                      x-data
+                      @submit.prevent="$dispatch('wh-confirm', { message: 'Apakah kamu yakin ingin menolak pembayaran ini?', form: $el })">
                     @csrf
                     @method('PATCH')
                     <label class="wh-label text-rose-800">Alasan Penolakan</label>
@@ -87,9 +99,14 @@
                     </button>
                 </form>
             @else
-                <p class="text-sm font-semibold text-[#6C8281]">
-                    Pembayaran ini sudah diproses dan tidak dapat diverifikasi kembali.
-                </p>
+                <div class="p-4 bg-[#F4F8F8] border border-[#DCE7E6] text-[#54706F] rounded-2xl text-sm font-semibold flex flex-wrap items-center justify-between gap-3">
+                    <span>Pembayaran ini sudah diproses dan tidak dapat diverifikasi kembali.</span>
+                    @if ($payment->booking && in_array($payment->booking->status, ['dikonfirmasi', 'sedang_digunakan']))
+                        <a href="{{ route('petugas.attendance.index') }}" class="wh-btn-gold !py-2 !px-4 !text-xs">
+                            Proses Check-in / Out &rarr;
+                        </a>
+                    @endif
+                </div>
             @endif
         </div>
     </div>

@@ -13,7 +13,7 @@ class BookingAttendanceController extends Controller
     public function index()
     {
         $bookings = Booking::with(['user', 'details.ruangan'])
-            ->whereIn('status', ['dikonfirmasi', 'selesai'])
+            ->whereIn('status', ['dikonfirmasi', 'sedang_digunakan', 'selesai'])
             ->latest()
             ->paginate(10);
 
@@ -34,8 +34,14 @@ class BookingAttendanceController extends Controller
         $user = auth()->user();
 
         if (! $user->hasRole('customer')) {
+            if ($user->hasRole('petugas')) {
+                return redirect()
+                    ->route('petugas.attendance.index')
+                    ->with('error', 'QR Check-in ini khusus untuk akun Customer. Silakan minta Customer scan dengan akunnya atau gunakan Check-in Manual.');
+            }
+
             return redirect()
-                ->route('dashboard')
+                ->route('admin.dashboard')
                 ->with('error', 'QR Check-in hanya dapat digunakan oleh akun Customer.');
         }
 
@@ -181,6 +187,10 @@ class BookingAttendanceController extends Controller
         $booking = Booking::with(['user', 'details.ruangan'])
             ->where('qr_token', $token)
             ->firstOrFail();
+
+        if (auth()->user()->hasRole('customer')) {
+            return $this->customerQrCheckIn($token);
+        }
 
         if (!auth()->user()->hasRole('petugas')) {
             return redirect()

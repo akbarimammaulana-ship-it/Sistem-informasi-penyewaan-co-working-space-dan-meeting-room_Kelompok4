@@ -12,6 +12,10 @@
     </x-slot>
 
     @php
+        $booking->loadMissing(['details.ruangan', 'bookingBarangs.barangSewa', 'promo']);
+        $subtotalRuangan = (float) $booking->details->sum('subtotal');
+        $subtotalBarang = (float) $booking->bookingBarangs->sum('subtotal');
+        $subtotalKeseluruhan = $subtotalRuangan + $subtotalBarang;
         $totalTagihan = max(0, (float) $booking->total_harga - (float) ($booking->diskon ?? 0));
         $rekeningPengelola = [
             'bank' => 'Bank BCA',
@@ -41,6 +45,68 @@
                 <div class="p-4 rounded-2xl bg-[#F4F8F8]">
                     <p class="text-[10px] font-bold uppercase tracking-wider text-[#6C8281]">Metode Pembayaran</p>
                     <p class="mt-1 font-extrabold text-sm text-[#2A3E3D]">Transfer Bank Manual</p>
+                </div>
+            </div>
+
+            {{-- Rincian Perhitungan Pembayaran (Ruangan + Sewa Peralatan) --}}
+            <div class="p-5 rounded-2xl bg-[#F4F8F8] border border-[#DCE7E6] space-y-4">
+                <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#3E5857]">Rincian Perhitungan Pembayaran</h3>
+
+                <div class="space-y-2 text-xs">
+                    @foreach ($booking->details as $detail)
+                        <div class="flex items-start justify-between gap-3">
+                            <div>
+                                <p class="font-bold text-[#2A3E3D]">{{ $detail->ruangan->nama ?? 'Ruangan' }}</p>
+                                <p class="text-[11px] text-[#6C8281]">
+                                    {{ \Carbon\Carbon::parse($detail->tanggal_sewa)->translatedFormat('d M Y') }}
+                                    &bull; {{ \Carbon\Carbon::parse($detail->jam_mulai)->format('H:i') }} - {{ \Carbon\Carbon::parse($detail->jam_selesai)->format('H:i') }}
+                                </p>
+                            </div>
+                            <span class="font-extrabold text-[#2A3E3D] shrink-0">
+                                Rp{{ number_format((float) $detail->subtotal, 0, ',', '.') }}
+                            </span>
+                        </div>
+                    @endforeach
+
+                    @if ($booking->bookingBarangs->isNotEmpty())
+                        <div class="pt-2 border-t border-[#DCE7E6] space-y-2">
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-[#6C8281]">Sewa Peralatan</p>
+                            @foreach ($booking->bookingBarangs as $item)
+                                <div class="flex items-start justify-between gap-3">
+                                    <div>
+                                        <p class="font-bold text-[#2A3E3D]">{{ $item->barangSewa->nama ?? 'Peralatan' }}</p>
+                                        <p class="text-[11px] text-[#6C8281]">
+                                            {{ $item->qty }} unit &times; Rp{{ number_format((float) ($item->barangSewa->harga_sewa ?? ($item->subtotal / max(1, $item->qty))), 0, ',', '.') }}
+                                        </p>
+                                    </div>
+                                    <span class="font-extrabold text-[#2A3E3D] shrink-0">
+                                        Rp{{ number_format((float) $item->subtotal, 0, ',', '.') }}
+                                    </span>
+                                </div>
+                            @endforeach
+                        </div>
+                    @endif
+                </div>
+
+                <div class="pt-3 border-t border-[#DCE7E6] space-y-1.5 text-xs">
+                    <div class="flex justify-between text-[#54706F]">
+                        <span>Subtotal Ruangan</span>
+                        <span class="font-bold text-[#2A3E3D]">Rp{{ number_format($subtotalRuangan, 0, ',', '.') }}</span>
+                    </div>
+                    <div class="flex justify-between text-[#54706F]">
+                        <span>Subtotal Sewa Peralatan</span>
+                        <span class="font-bold text-[#2A3E3D]">Rp{{ number_format($subtotalBarang, 0, ',', '.') }}</span>
+                    </div>
+                    @if (($booking->diskon ?? 0) > 0)
+                        <div class="flex justify-between text-emerald-700">
+                            <span>Diskon ({{ $booking->promo?->kode_promo ?? 'Promo' }})</span>
+                            <span class="font-bold">-Rp{{ number_format((float) $booking->diskon, 0, ',', '.') }}</span>
+                        </div>
+                    @endif
+                    <div class="flex justify-between pt-2 border-t border-[#DCE7E6] text-sm font-extrabold text-[#2A3E3D]">
+                        <span>Total Tagihan</span>
+                        <span class="text-[#D59E34]">Rp{{ number_format($totalTagihan, 0, ',', '.') }}</span>
+                    </div>
                 </div>
             </div>
 

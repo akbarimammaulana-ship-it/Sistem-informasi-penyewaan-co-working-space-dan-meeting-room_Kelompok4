@@ -199,11 +199,12 @@ Route::get('/check-in/qr/{token}', [BookingAttendanceController::class, 'custome
     ->middleware(['auth'])
     ->name('customer.qr.check-in');
 
+Route::get('/booking/qr/{token}', [BookingAttendanceController::class, 'showQr'])
+    ->middleware(['auth'])
+    ->name('attendance.qr.show');
+
 Route::middleware(['auth', 'verified', 'role:petugas'])
     ->group(function () {
-
-        Route::get('/booking/qr/{token}', [BookingAttendanceController::class, 'showQr'])
-            ->name('attendance.qr.show');
 
         Route::post('/booking/qr/{token}/check-in', [BookingAttendanceController::class, 'checkInByQr'])
             ->name('attendance.qr.check-in');

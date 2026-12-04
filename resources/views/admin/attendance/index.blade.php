@@ -146,7 +146,8 @@
              style="display: none;">
             <div @click.away="qrModal = false"
                  x-transition.scale.95
-                 class="w-full max-w-md rounded-3xl bg-white p-6 sm:p-7 shadow-2xl border border-[#EAF1F1] space-y-5">
+                 style="max-width: 360px;"
+                 class="w-full rounded-3xl bg-white p-5 sm:p-6 shadow-2xl border border-[#EAF1F1] space-y-4">
                 <div class="flex items-center justify-between">
                     <div>
                         <p class="text-[10px] font-bold uppercase tracking-widest text-[#D59E34]">Check-in Mandiri Customer</p>
@@ -164,7 +165,8 @@
                         <div class="inline-block p-3 bg-white rounded-2xl shadow-sm">
                             <img :src="qrImageUrl"
                                  alt="QR Check-in Customer"
-                                 class="w-52 h-52 mx-auto rounded-lg">
+                                 style="width: 160px; height: 160px;"
+                                 class="mx-auto rounded-lg">
                         </div>
 
                         <div>

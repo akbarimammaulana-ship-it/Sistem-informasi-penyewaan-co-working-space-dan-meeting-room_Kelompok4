@@ -41,6 +41,9 @@
                                 <p class="text-xs text-[#6C8281] mt-1">
                                     Kode Booking: <span class="font-bold text-[#3E5857]">{{ $payment->booking->kode_booking ?? '-' }}</span>
                                 </p>
+                                <p class="text-xs text-[#6C8281] mt-0.5">
+                                    Customer: <span class="font-bold text-[#2A3E3D]">{{ $payment->booking->user->name ?? $payment->booking->nama_tamu_walkin ?? '-' }}</span>
+                                </p>
                             </div>
 
                             <div class="sm:col-span-3 flex sm:flex-col items-center sm:items-start justify-between gap-1">

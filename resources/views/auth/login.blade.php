@@ -43,5 +43,14 @@
                 {{ __('Log in') }}
             </x-primary-button>
         </div>
+
+        @if (Route::has('register'))
+            <div class="mt-6 pt-4 border-t border-gray-200 text-center text-sm text-gray-600">
+                Belum punya akun?
+                <a href="{{ route('register') }}" class="underline font-semibold text-gray-900 hover:text-indigo-600">
+                    Daftar di sini
+                </a>
+            </div>
+        @endif
     </form>
 </x-guest-layout>

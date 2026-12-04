@@ -215,8 +215,8 @@ class BookingController extends Controller
         });
 
         return redirect()
-            ->route('customer.booking.show', $booking->id)
-            ->with('success', 'Pemesanan berhasil dibuat. Kode booking: ' . $booking->kode_booking);
+            ->route('customer.payment.create', $booking->id)
+            ->with('success', 'Pemesanan berhasil dibuat. Kode booking: ' . $booking->kode_booking . '. Silakan lakukan pembayaran.');
     }
 
     public function index()
