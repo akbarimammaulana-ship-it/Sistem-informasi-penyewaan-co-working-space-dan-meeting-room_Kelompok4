@@ -6,6 +6,9 @@
                 <h1 class="text-2xl font-extrabold text-[#2A3E3D] tracking-tight">Dashboard WorkspaceHub</h1>
             </div>
             <div class="flex items-center gap-2">
+                <a href="{{ route('admin.kategori.index') }}" class="wh-btn-soft">
+                    Kelola Kategori
+                </a>
                 <a href="{{ route('admin.laporan.index') }}" class="wh-btn-gold">
                     Laporan Operasional
                 </a>

@@ -37,7 +37,7 @@
                             <tr class="hover:bg-[#F7FAFA]">
                                 <td class="wh-td text-center font-bold text-[#6C8281]">{{ $kategoris->firstItem() + $loop->index }}</td>
                                 <td class="wh-td font-extrabold text-[#2A3E3D]">{{ $kategori->nama }}</td>
-                                <td class="wh-td text-[#54706F]">{{ $kategori->deskripsi ?? '-' }}</td>
+                                <td class="wh-td text-[#54706F] max-w-xs truncate" title="{{ $kategori->deskripsi }}">{{ $kategori->deskripsi ?? '-' }}</td>
                                 <td class="wh-td text-center">
                                     <span class="px-3 py-1 text-[10px] font-bold uppercase tracking-wider rounded-full {{ $kategori->is_active ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-700' }}">
                                         {{ $kategori->is_active ? 'Aktif' : 'Nonaktif' }}

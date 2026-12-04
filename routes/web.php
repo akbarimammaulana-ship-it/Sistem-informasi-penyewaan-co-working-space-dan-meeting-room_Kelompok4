@@ -61,6 +61,9 @@ Route::middleware(['auth', 'verified', 'role:admin'])
 
         Route::resource('ruangan', RuanganController::class);
 
+        Route::resource('kategori', \App\Http\Controllers\Admin\KategoriController::class)
+            ->except(['show']);
+
         Route::resource('room-blocks', RoomBlockController::class)
             ->except(['show']);
 
@@ -193,8 +196,7 @@ Route::middleware(['auth', 'verified', 'role:customer'])
 
     });
 
-// Endpoint QR Check-in untuk Customer:
-// Jika belum login -> otomatis diarahkan ke Login -> setelah login kembali ke URL ini & langsung check-in
+
 Route::get('/check-in/qr/{token}', [BookingAttendanceController::class, 'customerQrCheckIn'])
     ->middleware(['auth'])
     ->name('customer.qr.check-in');
