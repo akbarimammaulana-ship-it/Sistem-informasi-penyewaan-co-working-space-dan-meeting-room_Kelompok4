@@ -2,7 +2,6 @@
 
 namespace App\Providers;
 
-use Illuminate\Support\Facades\URL;
 use App\Models\Booking;
 use App\Models\Denda;
 use App\Models\Kategori;
@@ -11,25 +10,26 @@ use App\Models\Ruangan;
 use App\Models\User;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Throwable;
 
 class AppServiceProvider extends ServiceProvider
 {
-    /**
-     * Register any application services.
-     */
+    
     public function register(): void
     {
         //
     }
 
-    /**
-     * Bootstrap any application services.
-     */
+    
     public function boot(): void
     {
+        if (! $this->app->isLocal() || isset($_SERVER['VERCEL'])) {
+            URL::forceScheme('https');
+        }
+
         View::composer('layouts.navigation', function ($view): void {
             $sidebarUsers = collect();
             $sidebarExtraUsersCount = 0;
@@ -39,7 +39,7 @@ class AppServiceProvider extends ServiceProvider
                 $sidebarUsers = User::latest()->take(4)->get(['id', 'name']);
                 $sidebarExtraUsersCount = max(0, $totalUsers - $sidebarUsers->count());
             } catch (Throwable) {
-                // Ignore when database tables are not yet migrated
+                
             }
 
             $view->with([
@@ -76,7 +76,7 @@ class AppServiceProvider extends ServiceProvider
                     ->take(4)
                     ->get();
             } catch (Throwable) {
-                // Ignore when database tables are not yet migrated
+                
             }
 
             $view->with('stats', $stats);
@@ -111,7 +111,7 @@ class AppServiceProvider extends ServiceProvider
                     ->take(4)
                     ->get();
             } catch (Throwable) {
-                // Ignore when database tables are not yet migrated
+                
             }
 
             $view->with('stats', $stats);
@@ -153,7 +153,7 @@ class AppServiceProvider extends ServiceProvider
                     ->take(4)
                     ->get();
             } catch (Throwable) {
-                // Ignore when database tables are not yet migrated
+                
             }
 
             $view->with('stats', $stats);
