@@ -145,7 +145,7 @@ class RuanganController extends Controller
 
     public function destroy(Ruangan $ruangan)
     {
-        if ($ruangan->bookingDetails()->exists() || $ruangan->bookings()->exists()) {
+        if ($ruangan->bookingDetails()->exists()) {
             return back()->with('error', 'Ruangan tidak dapat dihapus karena sudah memiliki riwayat pemesanan. Ubah status menjadi Tidak Tersedia jika ingin menonaktifkan.');
         }
 
