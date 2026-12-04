@@ -1,0 +1,155 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+    body {
+        background-color: #E2ECEB;
+        color: #2A3E3D;
+    }
+}
+
+@layer components {
+    /* Signature concave cutout active tab on forest-teal sidebar */
+    .wh-sidebar-link {
+        @apply relative flex items-center gap-3.5 pl-5 pr-5 py-3 text-xs font-bold uppercase tracking-wider transition-all duration-200;
+        border-radius: 9999px 0 0 9999px;
+    }
+
+    .wh-sidebar-link-inactive {
+        @apply wh-sidebar-link text-white/85 hover:text-white hover:bg-white/5;
+    }
+
+    .wh-sidebar-link-active {
+        @apply wh-sidebar-link bg-[#E2ECEB] text-[#3E5857];
+    }
+
+    .wh-sidebar-link-active::before,
+    .wh-sidebar-link-active::after {
+        content: "";
+        position: absolute;
+        right: 0;
+        width: 22px;
+        height: 22px;
+        background: transparent;
+        pointer-events: none;
+        z-index: 10;
+    }
+
+    .wh-sidebar-link-active::before {
+        top: -22px;
+        border-bottom-right-radius: 22px;
+        box-shadow: 10px 10px 0 10px #E2ECEB;
+    }
+
+    .wh-sidebar-link-active::after {
+        bottom: -22px;
+        border-top-right-radius: 22px;
+        box-shadow: 10px -10px 0 10px #E2ECEB;
+    }
+
+    /* Core surfaces */
+    .wh-card {
+        @apply bg-white rounded-[24px] shadow-[0_12px_32px_-12px_rgba(42,62,61,0.08)];
+    }
+
+    .wh-dark-card {
+        @apply bg-[#3E5857] text-white rounded-[24px] shadow-[0_16px_36px_-12px_rgba(42,62,61,0.22)];
+    }
+
+    /* Ticket-notched card stack */
+    .wh-ticket-list {
+        @apply bg-white rounded-[24px] shadow-[0_12px_32px_-12px_rgba(42,62,61,0.08)] overflow-hidden;
+    }
+
+    .wh-ticket-item {
+        @apply relative px-6 py-5 transition-colors hover:bg-[#F7FAFA];
+    }
+
+    .wh-ticket-divider {
+        @apply relative border-t border-dashed border-[#DCE7E6];
+    }
+
+    .wh-ticket-divider::before,
+    .wh-ticket-divider::after {
+        content: "";
+        position: absolute;
+        top: -11px;
+        width: 22px;
+        height: 22px;
+        border-radius: 9999px;
+        background-color: #E2ECEB;
+        z-index: 5;
+    }
+
+    .wh-ticket-divider::before {
+        left: -11px;
+    }
+
+    .wh-ticket-divider::after {
+        right: -11px;
+    }
+
+    /* Form controls & pills */
+    .wh-pill-input {
+        @apply w-full bg-[#EAF1F1] border border-transparent rounded-full px-4 py-2.5 text-sm text-[#2A3E3D] placeholder-[#708786] focus:border-[#D59E34] focus:bg-white focus:ring-2 focus:ring-[#D59E34]/25 transition;
+    }
+
+    .wh-input {
+        @apply w-full bg-[#EAF1F1]/75 border border-[#D4E2E1] rounded-2xl px-4 py-2.5 text-sm text-[#2A3E3D] placeholder-[#708786] focus:border-[#D59E34] focus:bg-white focus:ring-2 focus:ring-[#D59E34]/25 transition;
+    }
+
+    .wh-label {
+        @apply block text-xs font-bold uppercase tracking-wider text-[#54706F] mb-1.5;
+    }
+
+    /* Buttons */
+    .wh-btn-gold {
+        @apply inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-full bg-[#D59E34] hover:bg-[#C28C24] text-white font-bold text-xs uppercase tracking-wider shadow-sm transition cursor-pointer;
+    }
+
+    .wh-btn-forest {
+        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#3E5857] hover:bg-[#334A49] text-white font-bold text-xs uppercase tracking-wider shadow-sm transition cursor-pointer;
+    }
+
+    .wh-btn-soft {
+        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-[#EAF1F1] hover:bg-[#DCE7E6] text-[#3E5857] font-bold text-xs uppercase tracking-wider transition cursor-pointer;
+    }
+
+    .wh-btn-danger {
+        @apply inline-flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs uppercase tracking-wider shadow-sm transition cursor-pointer;
+    }
+
+    /* Tables */
+    .wh-table-wrap {
+        @apply bg-white rounded-[24px] shadow-[0_12px_32px_-12px_rgba(42,62,61,0.08)] overflow-hidden;
+    }
+
+    .wh-table {
+        @apply min-w-full divide-y divide-[#EAF1F1] text-sm;
+    }
+
+    .wh-thead {
+        @apply bg-[#F4F8F8];
+    }
+
+    .wh-th {
+        @apply px-5 py-3.5 text-left text-[11px] font-bold uppercase tracking-wider text-[#6C8281];
+    }
+
+    .wh-td {
+        @apply px-5 py-4 text-[#2A3E3D] align-middle;
+    }
+
+    /* Custom subtle scrollbar for dark sidebar */
+    .wh-sidebar-scroll::-webkit-scrollbar {
+        width: 4px;
+    }
+    .wh-sidebar-scroll::-webkit-scrollbar-track {
+        background: transparent;
+    }
+    .wh-sidebar-scroll::-webkit-scrollbar-thumb {
+        background: rgba(255, 255, 255, 0.16);
+        border-radius: 9999px;
+    }
+}
