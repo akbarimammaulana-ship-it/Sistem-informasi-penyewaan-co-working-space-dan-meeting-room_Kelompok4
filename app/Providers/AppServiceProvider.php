@@ -2,6 +2,7 @@
 
 namespace App\Providers;
 
+use Illuminate\Support\Facades\URL;
 use App\Models\Booking;
 use App\Models\Denda;
 use App\Models\Kategori;
