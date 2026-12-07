@@ -59,7 +59,8 @@
                                 <td class="wh-td text-right whitespace-nowrap space-x-2">
                                     <a href="{{ route('admin.ruangan.edit', $item->id) }}" class="wh-btn-soft !py-1.5 !px-3.5 !text-[10px]">Edit</a>
                                     <form action="{{ route('admin.ruangan.destroy', $item->id) }}" method="POST" class="inline"
-                                          onsubmit="return confirm('Yakin ingin menghapus ruangan ini?')">
+                                          x-data
+                                          @submit.prevent="$dispatch('wh-confirm', { message: 'Yakin ingin menghapus ruangan ini?', form: $el })">
                                         @csrf
                                         @method('DELETE')
                                         <button type="submit" class="wh-btn-danger !py-1.5 !px-3.5 !text-[10px]">Hapus</button>
