@@ -23,11 +23,18 @@ use App\Http\Controllers\Customer\BookingController;
 use App\Http\Controllers\Customer\PaymentController;
 use App\Http\Controllers\Customer\InvoiceController;
 
+use App\Models\Ruangan;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
-    return redirect()->route('login');
-});
+    $ruangans = Ruangan::with('kategori')
+        ->where('status', 'tersedia')
+        ->latest()
+        ->take(6)
+        ->get();
+
+    return view('welcome', compact('ruangans'));
+})->name('home');
 
 Route::get('/dashboard', [DashboardController::class, 'index'])
     ->middleware(['auth', 'verified'])
