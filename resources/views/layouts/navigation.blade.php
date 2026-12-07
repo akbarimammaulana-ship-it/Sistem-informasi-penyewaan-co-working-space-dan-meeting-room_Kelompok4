@@ -8,6 +8,7 @@
         $navItems = [
             ['label' => 'Dashboard', 'route' => 'admin.dashboard', 'active' => 'admin.dashboard', 'icon' => 'dashboard'],
             ['label' => 'Ruangan', 'route' => 'admin.ruangan.index', 'active' => ['admin.ruangan.*', 'admin.room-blocks.*'], 'icon' => 'rooms'],
+            ['label' => 'Kategori', 'route' => 'admin.kategori.index', 'active' => 'admin.kategori.*', 'icon' => 'category'],
             ['label' => 'Jam Operasional', 'route' => 'admin.operating-hours.index', 'active' => 'admin.operating-hours.*', 'icon' => 'clock'],
             ['label' => 'Pengguna', 'route' => 'admin.users.index', 'active' => 'admin.users.*', 'icon' => 'users'],
             ['label' => 'Promo', 'route' => 'admin.promos.index', 'active' => 'admin.promos.*', 'icon' => 'tag'],
