@@ -13,6 +13,8 @@
 
     @php
         $totalSemua = ($totalPendapatanSewa ?? 0) + ($totalDendaLunas ?? 0);
+        $dariAktif = request('dari', $dari ?? now()->startOfMonth()->toDateString());
+        $sampaiAktif = request('sampai', $sampai ?? now()->toDateString());
     @endphp
 
     <div class="space-y-6">
@@ -23,7 +25,7 @@
                     <x-wh-icon name="clock" class="w-4 h-4 text-[#3E5857] shrink-0" />
                     <div class="flex-1">
                         <span class="block text-[9px] font-bold uppercase tracking-wider text-[#6C8281]">Dari Tanggal</span>
-                        <input type="date" name="dari" value="{{ request('dari', $dari ?? now()->startOfMonth()->toDateString()) }}"
+                        <input type="date" name="dari" value="{{ $dariAktif }}"
                                class="w-full bg-transparent border-0 p-0 text-xs font-bold text-[#2A3E3D] focus:ring-0">
                     </div>
                 </div>
@@ -32,15 +34,20 @@
                     <x-wh-icon name="booking" class="w-4 h-4 text-[#3E5857] shrink-0" />
                     <div class="flex-1">
                         <span class="block text-[9px] font-bold uppercase tracking-wider text-[#6C8281]">Sampai Tanggal</span>
-                        <input type="date" name="sampai" value="{{ request('sampai', $sampai ?? now()->toDateString()) }}"
+                        <input type="date" name="sampai" value="{{ $sampaiAktif }}"
                                class="w-full bg-transparent border-0 p-0 text-xs font-bold text-[#2A3E3D] focus:ring-0">
                     </div>
                 </div>
 
-                <div class="md:col-span-4 flex justify-end">
-                    <button type="submit" class="wh-btn-gold w-full">
+                <div class="md:col-span-4 flex items-center gap-2">
+                    <button type="submit" class="wh-btn-gold flex-1">
                         Tampilkan Laporan
                     </button>
+                    <a href="{{ route('admin.laporan.cetak-pdf', ['dari' => $dariAktif, 'sampai' => $sampaiAktif]) }}"
+                       target="_blank"
+                       class="wh-btn-forest shrink-0">
+                        Cetak PDF
+                    </a>
                 </div>
             </div>
         </form>

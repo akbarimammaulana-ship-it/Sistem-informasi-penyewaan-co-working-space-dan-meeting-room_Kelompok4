@@ -1,3 +1,6 @@
+resources/views/admin/attendance/index.blade.php:
+
+
 <x-app-layout>
     <x-slot name="header">
         <div class="flex flex-wrap items-center justify-between gap-3">

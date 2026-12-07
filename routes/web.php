@@ -85,6 +85,9 @@ Route::middleware(['auth', 'verified', 'role:admin'])
         Route::get('/laporan', [LaporanController::class, 'index'])
             ->name('laporan.index');
 
+        Route::get('/laporan/cetak-pdf', [LaporanController::class, 'cetakPdf'])
+            ->name('laporan.cetak-pdf');
+
     });
 
 Route::middleware(['auth', 'verified', 'role:petugas'])

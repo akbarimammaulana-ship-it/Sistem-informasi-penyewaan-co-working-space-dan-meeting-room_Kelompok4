@@ -6,12 +6,37 @@ use App\Http\Controllers\Controller;
 use App\Models\Booking;
 use App\Models\Denda;
 use App\Models\Ruangan;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 
 class LaporanController extends Controller
 {
     public function index(Request $request)
+    {
+        return view('admin.laporan.index', $this->getLaporanData($request));
+    }
+
+    public function cetakPdf(Request $request)
+    {
+        $data = $this->getLaporanData($request);
+
+        $pdf = Pdf::loadView('admin.laporan.pdf', $data)
+            ->setPaper('a4', 'portrait');
+
+        if (! app()->isLocal()) {
+            $pdf->setOption([
+                'tempDir' => '/tmp',
+                'fontCache' => '/tmp',
+            ]);
+        }
+
+        $filename = "laporan-workspacehub-{$data['dari']}-sd-{$data['sampai']}.pdf";
+
+        return $pdf->stream($filename);
+    }
+
+    private function getLaporanData(Request $request): array
     {
         $dari = $request->input('dari', now()->startOfMonth()->toDateString());
         $sampai = $request->input('sampai', now()->endOfMonth()->toDateString());
@@ -37,7 +62,6 @@ class LaporanController extends Controller
             });
         }])->orderByDesc('total_disewa')->take(5)->get();
 
-        // Ambil mutasi dari Sewa Ruangan & Barang
         $mutasiBooking = Booking::with(['user', 'details.ruangan'])
             ->whereBetween('tanggal_booking', [$dari, $sampai])
             ->whereIn('status', $statusAktif)
@@ -55,7 +79,6 @@ class LaporanController extends Controller
                 ];
             });
 
-        // Ambil mutasi dari Denda Lunas
         $mutasiDenda = Denda::with(['booking.user'])
             ->whereBetween('created_at', [$dari . ' 00:00:00', $sampai . ' 23:59:59'])
             ->where('status_bayar', 'lunas')
@@ -72,13 +95,12 @@ class LaporanController extends Controller
                 ];
             });
 
-        // Gabungkan dan urutkan dari mutasi terbaru
         $mutasiPemasukan = $mutasiBooking
             ->concat($mutasiDenda)
             ->sortByDesc('tanggal')
             ->values();
 
-        return view('admin.laporan.index', compact(
+        return compact(
             'dari',
             'sampai',
             'totalBooking',
@@ -87,6 +109,6 @@ class LaporanController extends Controller
             'totalDendaLunas',
             'ruanganPopuler',
             'mutasiPemasukan'
-        ));
+        );
     }
 }
